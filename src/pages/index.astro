@@ -18,8 +18,8 @@ function postChipTag(tags: string[]): string {
 ---
 
 <BaseLayout
-  title="Devon Troedel — Data Engineer & BI Analyst"
-  description="Devon Troedel is a data engineer and BI analyst building pipelines, dashboards, and automation with SQL, Python, and Snowflake at the Walton Arts Center in Gravette, AR."
+  title="Devon Troedel — Jr. Data Engineer"
+  description="Devon Troedel is a junior data engineer building pipelines, dashboards, and automation with SQL, Python, and Snowflake at the Walton Arts Center in Gravette, AR."
 >
   <div id="site">
     <div id="bg-grid" aria-hidden="true"></div>
@@ -88,11 +88,11 @@ function postChipTag(tags: string[]): string {
       <!-- STATS -->
       <section class="stats" aria-label="Career highlights">
         <div class="stat-card">
-          <div class="stat-num accent"><span data-countup="5">5</span>+</div>
+          <div class="stat-num accent"><span>5</span>+</div>
           <div class="stat-label">years wrangling data, BI &amp; reports</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num amber"><span data-countup="1">1</span></div>
+          <div class="stat-num amber"><span>1</span></div>
           <div class="stat-label">Snowflake warehouse, built from scratch</div>
         </div>
         <div class="stat-card">
@@ -182,11 +182,33 @@ function postChipTag(tags: string[]): string {
         </div>
       </section>
 
+      <!-- APPS -->
+      <section id="apps" class="section" aria-labelledby="apps-heading">
+        <div class="writing-head">
+          <div>
+            <div class="eyebrow-amber">03 / APPS</div>
+            <h2 id="apps-heading" class="section-h2">Apps on devondoes.dev</h2>
+          </div>
+          <a href="https://devondoes.dev" class="all-posts">devondoes.dev →</a>
+        </div>
+        <div class="apps-grid">
+          <article class="pj-card">
+            <h3 class="pj-title">Free Games</h3>
+            <p class="pj-blurb">Open them in a browser, no account needed: Sudoku, Solitaire, Mahjong, Rumpus party games, and Dailies.</p>
+          </article>
+          <article class="pj-card">
+            <h3 class="pj-title">By Request</h3>
+            <p class="pj-blurb">Keep is a tabletop RPG group tool, Mise handles recipes and groceries, and Matinee tracks movies. Ask me for access.</p>
+          </article>
+        </div>
+        <a href="https://devondoes.dev" class="all-posts apps-link">Visit devondoes.dev →</a>
+      </section>
+
       <!-- WRITING -->
       <section id="blog" class="section" aria-labelledby="blog-heading">
         <div class="writing-head">
           <div>
-            <div class="eyebrow-amber">03 / WRITING</div>
+            <div class="eyebrow-amber">04 / WRITING</div>
             <h2 id="blog-heading" class="section-h2">Notes from the data trenches</h2>
           </div>
           <a href="/blog" class="all-posts">all posts →</a>
@@ -206,7 +228,7 @@ function postChipTag(tags: string[]): string {
 
       <!-- NOW -->
       <section id="now" class="section" aria-labelledby="now-heading">
-        <div class="eyebrow-amber">04 / NOW</div>
+        <div class="eyebrow-amber">05 / NOW</div>
         <div class="now-panel">
           <div class="now-rail" aria-hidden="true">
             <span class="now-dot"></span>
@@ -226,7 +248,7 @@ function postChipTag(tags: string[]): string {
 
       <!-- CONTACT -->
       <section id="contact" class="section" aria-labelledby="contact-heading">
-        <div class="eyebrow-amber">05 / SAY HI</div>
+        <div class="eyebrow-amber">06 / SAY HI</div>
         <h2 id="contact-heading" class="contact-h2">Let's turn some data into decisions.</h2>
         <div class="contact-grid">
           <!-- Email address is assembled by JS (see script below) so scrapers that
@@ -682,6 +704,13 @@ function postChipTag(tags: string[]): string {
   }
 
   /* ── Projects ───────────────────────────────────────────────────── */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .apps-link { display: inline-block; margin-top: 20px; }
+
   .projects-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1068,6 +1097,7 @@ function postChipTag(tags: string[]): string {
     .about-h2 { font-size: 26px; }
 
     .projects-grid { grid-template-columns: 1fr; }
+    .apps-grid { grid-template-columns: 1fr; }
 
     .now-panel {
       grid-template-columns: 1fr;
@@ -1142,39 +1172,6 @@ function postChipTag(tags: string[]): string {
     }
   }
   setTimeout(type, 2200);
-
-  // Count-up stats
-  function runCountup(el: Element) {
-    const target = parseInt(el.getAttribute('data-countup') || '0', 10);
-    const dur = 900;
-    const start = performance.now();
-    function step(now: number) {
-      const p = Math.min((now - start) / dur, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = String(Math.round(eased * target));
-      if (p < 1) requestAnimationFrame(step);
-      else el.textContent = String(target);
-    }
-    requestAnimationFrame(step);
-  }
-
-  const countupEls = document.querySelectorAll('[data-countup]');
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((en) => {
-          if (en.isIntersecting) {
-            runCountup(en.target);
-            io.unobserve(en.target);
-          }
-        });
-      },
-      { threshold: 0.6 },
-    );
-    countupEls.forEach((el) => io.observe(el));
-  } else {
-    countupEls.forEach(runCountup);
-  }
 
   // Project card hover: redraw sparkline
   document.querySelectorAll('[data-pj]').forEach((card) => {
