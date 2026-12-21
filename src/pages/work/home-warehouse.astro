@@ -1,0 +1,46 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+
+// The live test, with its settings filled in.
+const pendingTest = `select transaction_id, "date",
+       name, amount
+from finance.transactions
+where pending = 1
+  and "date" < current_date - 10`;
+---
+<CaseLayout
+  title="A Data Warehouse at Home"
+  description="A small Postgres, dbt, and Dagster warehouse behind a personal finance app, and the duplicate charges that taught it to test itself."
+  lead="A personal finance app I built runs on its own warehouse: Postgres, dbt, and Dagster on a small server. It’s small, and I run it the way I’d run one at work."
+  facts={[
+    ['Where', 'My own project'],
+    ['My part', 'Design, what the tests check, and running it. AI wrote most of the code.'],
+    ['Size', 'Nine dbt models, one daily run'],
+    ['Built with', 'Postgres, dbt, Dagster, Docker, Python, Plaid'],
+  ]}
+  next={['Reports People Can Change', '/work/off-power-bi']}
+>
+  <h2>How It Runs</h2>
+  <ol class="flow">
+    <li>Dagster pulls the bank data at 6:00 each morning. It comes from Plaid and lands in Postgres.</li>
+    <li>dbt cleans and models it. Staging models tidy the raw tables, and the rest answer questions like how much went to groceries this month.</li>
+    <li>The tests run in the same build. If one fails on the raw data, the tables built on it keep yesterday’s numbers and an email goes out naming the test.</li>
+    <li>The app reads the same database. It’s backed up every night, encrypted.</li>
+  </ol>
+
+  <h2>The Purchases That Counted Twice</h2>
+  <p>The app showed a payment made twice, but the bank statement showed it once. When a pending charge settles, the bank feed sends it again under a new ID and drops the old one. The load matched rows by ID, so it kept both.</p>
+  <p>Those copies had been raising the monthly totals. I had the load remove a pending row once it leaves the feed, then added a test that fails if any pending charge is more than 10 days old. If the bug comes back, the test catches it the next morning.</p>
+
+  <h2>Tests That Check the Data</h2>
+  <p>dbt’s built-in tests cover things like empty and repeated values. The ones I rely on ask whether the data makes sense:</p>
+  <ul>
+    <li>Has a paycheck shown up when one was expected?</li>
+    <li>Were the account balances updated in the last two days?</li>
+    <li>Is any pending charge older than 10 days?</li>
+    <li>Is a purchase being counted as a transfer?</li>
+  </ul>
+  <p>Here is the pending one. A test fails when its query returns any rows.</p>
+  <pre><code>{pendingTest}</code></pre>
+  <p>A separate script puts bad rows into a scratch database to prove each test catches them.</p>
+</CaseLayout>

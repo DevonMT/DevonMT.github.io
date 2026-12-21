@@ -1,0 +1,381 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/report.css';
+import { buildRows, FAULTS, GENRES, VENUE } from '../lib/venue.mjs';
+import { summarize, headline, checks } from '../lib/view.mjs';
+import { BLOCKS, NOTES, REQUESTS, VIEWS, board } from '../lib/report.mjs';
+
+const data = buildRows();
+const k = checks(data);
+const first = board(VIEWS[0], { data, notes: NOTES, width: 1000 });
+---
+<BaseLayout title="Demo: A Report You Can Change | Devon Troedel" description="A working report for a made-up theater. Rearrange it, save it, leave notes on it, and see how an AI could build one from a sentence.">
+  <section class="velvet band top">
+    <div class="in">
+      <h1>A Report You Can Change</h1>
+      <p>Move things around, save the version you like, leave a note for the next person, or ask for a new report. {VENUE}, its shows, and its numbers are all made up, and none of it comes from my employer.</p>
+    </div>
+  </section>
+
+  <section class="band tint askband" aria-labelledby="ask-t">
+    <div class="in">
+      <h2 id="ask-t">Ask for a Report</h2>
+      <p class="soft">Pick a request to see the layout an AI would write for it. No AI runs on this page. The requests are examples, and an AI wrote the answers ahead of time.</p>
+      <noscript><p class="soft">The requests need JavaScript.</p></noscript>
+      <div class="asks">{REQUESTS.map((r, i) => <button type="button" data-ask={i} aria-pressed="false" disabled>{r.ask}</button>)}</div>
+      <div id="answer" class="answer" hidden>
+        <div><h3>What the AI Wrote</h3><pre tabindex="0" aria-label="The layout the AI wrote"><code id="wrote"></code></pre></div>
+        <div role="status"><h3 id="did-t"></h3><p id="did"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="band board">
+    <div class="in">
+      <noscript><p class="soft">The controls need JavaScript. This is the Morning Check view.</p></noscript>
+      <div class="bar1">
+        <div class="tabs" id="tabs" role="group" aria-label="Views">{VIEWS.map((v, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} disabled>{v.name}</button>)}</div>
+        <div class="acts">
+          <label class="genre">Genre <select id="genre" disabled>{['All', ...GENRES].map((g) => <option>{g}</option>)}</select></label>
+          <button type="button" class="act" id="edit" aria-pressed="false" disabled>Customize</button>
+          <button type="button" class="act" id="note" aria-expanded="false" aria-controls="note-form" disabled>Add a Note</button>
+          <button type="button" class="act" id="save" aria-expanded="false" aria-controls="save-form" disabled>Save View</button>
+          <button type="button" class="act" id="copy" disabled>Copy Link</button>
+          <button type="button" class="act" id="forget" hidden>Delete View</button>
+        </div>
+      </div>
+      <form id="save-form" class="form" hidden>
+        <label>Name <input id="save-name" maxlength="30" required autocomplete="off" /></label>
+        <button class="btn">Save This View</button>
+      </form>
+      <form id="note-form" class="form" hidden>
+        <label>Put it on <select id="note-on"></select></label>
+        <label id="note-day-l" hidden>Day <input id="note-day" type="date" min="2026-05-22" max="2026-12-18" value="2026-12-01" /></label>
+        <label class="grow">Note <input id="note-text" maxlength="140" required autocomplete="off" /></label>
+        <button class="btn">Add the Note</button>
+      </form>
+      <p id="said" class="said-line" role="status"></p>
+
+      <div id="hold" class="hold" role="status" hidden><strong id="hold-t"></strong> <span>A real report would stop here and warn me before anyone saw these numbers. Press Fix the Data to clear it.</span></div>
+      <div id="nums">
+        <h2 id="headline">{headline(summarize(data), 'All')}</h2>
+        <p class="soft">Through December 18, 2026, against the same day last season.</p>
+        <div id="board" set:html={first} />
+      </div>
+      <form id="add-form" class="form" hidden>
+        <label>Block <select id="add-type">{Object.entries(BLOCKS).map(([v, b]) => <option value={v}>{b.label}</option>)}</select></label>
+        <button class="btn">Add This Block</button>
+      </form>
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="in two">
+      <h2>Why It Works This Way</h2>
+      <dl class="why">
+        <div><dt>The layout belongs to the person</dt><dd>Marketing and front of house ask different questions of the same sales. Each one can keep a view that opens on their question.</dd></div>
+        <div><dt>Notes stay with the data</dt><dd>A dip in sales usually has a reason, and somebody knows it. A note sits on the show or the day, so it turns up in every view that shows them.</dd></div>
+        <div><dt>AI picks the layout, the app does the math</dt><dd>The AI writes a short list of blocks and settings. The app checks that list, refuses anything it doesn’t know, and works out the numbers itself.</dd></div>
+        <div><dt>The checks cover every view</dt><dd>However people rearrange a report, the numbers come from one place, so one set of checks covers all of them.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band tint">
+    <div class="in two">
+      <div>
+        <h2>Try to Break It</h2>
+        <p>If people can build their own reports, the numbers under them have to be right. Pick a way to damage the data and see which checks catch it.</p>
+        <div class="btns">
+          {Object.entries(FAULTS).map(([key, f]) => <button class="btn line" type="button" data-fault={key} aria-pressed="false" disabled>{f.label}</button>)}
+          <button class="btn" type="button" id="fix" hidden>Fix the Data</button>
+        </div>
+        <noscript><p>The buttons need JavaScript. These checks ran when the page was built.</p></noscript>
+      </div>
+      <div>
+        <h3 id="checks-t">{k.title}</h3>
+        <ul class="checks" id="checks" set:html={k.html} />
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="in two">
+      <h2>How It’s Built</h2>
+      <div>
+        <p>The page is plain HTML with a small script. Your views and notes are saved in this browser only, and a copied link carries the layout but not the notes. In a real one, views and notes would be on a server, so the whole team could see them.</p>
+        <p>A real one would also send each person only the rows they’re allowed to see. This one can send everything because all of it is made up.</p>
+        <p>The code is <a href="https://github.com/DevonMT/DevonMT.github.io/tree/main/src/lib">on GitHub</a>, and AI wrote most of it. The idea behind it is in <a href="/work/off-power-bi">Reports People Can Change</a>.</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { buildRows, FAULTS } from '../lib/venue.mjs';
+  import { summarize, chart, headline, checks, money, fmt } from '../lib/view.mjs';
+  import { BLOCKS, NOTES, REQUESTS, VIEWS, board, decode, encode, measureOf, validate } from '../lib/report.mjs';
+
+  const $ = (id: string) => document.getElementById(id) as any;
+  const all = (q: string) => [...document.querySelectorAll<any>(q)];
+  const copyOf = (v: any) => JSON.parse(JSON.stringify(v));
+  const read = (key: string, or: any) => { try { return JSON.parse(localStorage.getItem(key) || '') ?? or; } catch { return or; } };
+  const write = (key: string, v: any) => { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { return false; } };
+
+  const clean: any = buildRows();
+  let data: any = clean;
+  let mine: any[] = read('demo-views', []);
+  mine = (Array.isArray(mine) ? mine : []).map((v) => validate(v, clean.shows)).filter((r) => r.ok).map((r) => r.spec);
+  let notes: any[] = read('demo-notes', NOTES);
+  notes = (Array.isArray(notes) ? notes : NOTES).filter((n) => n && [n.on, n.who, n.text].every((x) => typeof x === 'string'));
+  let spec: any = copyOf(VIEWS[0]);
+  let tab = VIEWS[0].name; // the view this one started from, or '' for a new one
+  let editing = false;
+  let shown: any;
+
+  const say = (text: string) => { $('said').textContent = text; };
+  const views = () => [...VIEWS, ...mine];
+
+  function drawBoard() {
+    const kept = document.activeElement?.closest('#board') ? document.activeElement.id : '';
+    $('board').innerHTML = board(spec, { data, notes, width: $('board').clientWidth, edit: editing });
+    const s: any = summarize(data, spec.genre);
+    const b = spec.blocks.find((x: any) => x.type === 'chart');
+    shown = b && { s, b, c: chart(s, $('board').clientWidth, { measure: b.measure, compare: b.compare === 'yes' }) };
+    if (b) bindHover();
+    if (kept) {
+      const el = $(kept);
+      (el && !el.disabled ? el : $('edit')).focus();
+    }
+  }
+  function draw() {
+    const s: any = summarize(data, spec.genre);
+    $('headline').textContent = headline(s, spec.genre, measureOf(spec));
+    $('genre').value = spec.genre;
+    $('tabs').innerHTML = '';
+    const list = views();
+    if (!tab) list.push(spec);
+    list.forEach((v: any, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = v.name + (!tab && v === spec ? ' (not saved)' : '');
+      b.setAttribute('aria-pressed', String(tab ? v.name === tab : v === spec));
+      b.addEventListener('click', () => { if (v !== spec) open(v, v.name); (all('#tabs button')[i])?.focus(); });
+      $('tabs').append(b);
+    });
+    $('edit').setAttribute('aria-pressed', String(editing));
+    $('edit').textContent = editing ? 'Finish Customizing' : 'Customize';
+    $('forget').hidden = !mine.some((v) => v.name === tab);
+    const left = Object.keys(BLOCKS).filter((t) => !spec.blocks.some((b: any) => b.type === t));
+    $('add-form').hidden = !editing || !left.length;
+    all('#add-type option').forEach((o) => (o.hidden = o.disabled = !left.includes(o.value)));
+    if (!left.includes($('add-type').value)) $('add-type').value = left[0] || '';
+    const k = checks(data);
+    $('checks').innerHTML = k.html;
+    $('checks-t').textContent = k.title;
+    $('hold').hidden = !k.bad;
+    $('hold-t').textContent = `On hold: ${k.title.toLowerCase()}.`;
+    $('nums').classList.toggle('held', k.bad > 0);
+    $('fix').hidden = data === clean;
+    drawBoard();
+  }
+  function open(v: any, name: string) {
+    spec = copyOf(v);
+    tab = name;
+    say('');
+    all('[data-ask]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    $('answer').hidden = true;
+    draw();
+  }
+  const changed = () => { say('Changed. Press Save View to keep it.'); draw(); };
+
+  $('genre').addEventListener('change', () => { spec.genre = $('genre').value; changed(); });
+  $('edit').addEventListener('click', () => { editing = !editing; draw(); });
+  $('board').addEventListener('change', (e: any) => {
+    const { opt, i } = e.target.dataset;
+    if (!opt) return;
+    spec.blocks[i][opt] = e.target.value;
+    changed();
+  });
+  $('board').addEventListener('click', (e: any) => {
+    const act = e.target.closest('[data-act]');
+    const gone = e.target.closest('[data-remove-note]');
+    if (gone) {
+      notes.splice(Number(gone.dataset.removeNote), 1);
+      write('demo-notes', notes);
+      say('Removed the note.');
+      drawBoard();
+      $('note').focus();
+    } else if (act) {
+      const i = Number(act.dataset.i);
+      const [b] = spec.blocks.splice(i, 1);
+      if (act.dataset.act !== 'drop') spec.blocks.splice(act.dataset.act === 'up' ? i - 1 : i + 1, 0, b);
+      changed();
+    }
+  });
+  $('add-form').addEventListener('submit', (e: Event) => {
+    e.preventDefault();
+    const type = $('add-type').value;
+    spec.blocks.push(validate({ blocks: [{ type }] }, clean.shows).spec!.blocks[0]);
+    changed();
+    $(`t-${type}`).scrollIntoView({ block: 'center' });
+  });
+
+  const toggle = (btn: string, form: string, field: string) => {
+    const show = $(form).hidden;
+    for (const [b, f] of [['save', 'save-form'], ['note', 'note-form']]) {
+      $(f).hidden = !(show && f === form);
+      $(b).setAttribute('aria-expanded', String(!$(f).hidden));
+    }
+    $(show ? field : btn).focus();
+  };
+  $('save').addEventListener('click', () => {
+    if (!VIEWS.some((v) => v.name === spec.name)) $('save-name').value = spec.name;
+    toggle('save', 'save-form', 'save-name');
+  });
+  $('save-form').addEventListener('submit', (e: Event) => {
+    e.preventDefault();
+    const name = $('save-name').value.trim();
+    if (!name) return;
+    if (VIEWS.some((v) => v.name === name)) { say(`${name} is a built-in view. Pick another name.`); return; }
+    spec.name = name;
+    mine = [...mine.filter((v) => v.name !== name), copyOf(spec)].slice(-20);
+    tab = name;
+    const kept = write('demo-views', mine);
+    toggle('save', 'save-form', 'save-name');
+    draw();
+    say(kept ? `Saved ${name} in this browser.` : `This browser won’t store ${name}, so it’s gone when you close the page.`);
+  });
+  $('forget').addEventListener('click', () => {
+    const name = tab;
+    mine = mine.filter((v) => v.name !== name);
+    write('demo-views', mine);
+    open(VIEWS[0], VIEWS[0].name);
+    say(`Deleted ${name}.`);
+    $('edit').focus();
+  });
+
+  const on = $('note-on');
+  on.append(new Option('A day on the chart', 'day'), ...clean.shows.filter((x: any) => x.season === '2026-27').map((x: any) => new Option(x.title, x.id)));
+  on.value = 'B08';
+  on.addEventListener('change', () => { $('note-day-l').hidden = on.value !== 'day'; });
+  $('note').addEventListener('click', () => toggle('note', 'note-form', 'note-on'));
+  $('note-form').addEventListener('submit', (e: Event) => {
+    e.preventDefault();
+    const text = $('note-text').value.trim();
+    const where = on.value === 'day' ? $('note-day').value : on.value;
+    if (!text || !where) return;
+    notes = [...notes, { on: where, who: 'You', text }].slice(-100);
+    write('demo-notes', notes);
+    $('note-text').value = '';
+    toggle('note', 'note-form', 'note-on');
+    drawBoard();
+    const block = on.value === 'day' ? 'chart' : 'upcoming';
+    const visible = spec.blocks.some((b: any) => b.type === block || b.type === 'notes');
+    say(visible ? 'Added the note.' : 'Added the note. Open Marketing to see it in the list.');
+  });
+
+  $('copy').addEventListener('click', async () => {
+    const link = `${location.origin}${location.pathname}#v=${encode(spec)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      say('Copied a link to this layout. Notes aren’t in it.');
+    } catch {
+      history.replaceState(null, '', link);
+      say('Your browser blocked copying, so the link is in the address bar.');
+    }
+  });
+
+  all('[data-ask]').forEach((btn) => btn.addEventListener('click', () => {
+    const r = REQUESTS[Number(btn.dataset.ask)];
+    const res = validate(r.spec, clean.shows);
+    if (res.ok) open(res.spec, '');
+    all('[data-ask]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    $('wrote').textContent = JSON.stringify(r.spec, null, 2);
+    $('did-t').textContent = res.ok ? 'The App Drew It' : 'The App Refused It';
+    $('did').textContent = res.ok
+      ? 'Every block and setting is on the list, so the new report is below. You can customize it or save it like any other.'
+      : `${res.problems[0]} The app only draws what’s on its list, so the report below didn’t change.`;
+    $('answer').hidden = false;
+  }));
+
+  const faults = all('[data-fault]');
+  const press = (key?: string) => {
+    data = key ? (FAULTS as any)[key].apply(clean) : clean;
+    faults.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fault === key)));
+    draw();
+  };
+  faults.forEach((b) => b.addEventListener('click', () => press(b.dataset.fault)));
+  $('fix').addEventListener('click', () => { press(); faults[0].focus(); });
+
+  function bindHover() {
+    const svg = document.querySelector<SVGSVGElement>('#chart')!;
+    const { s, c, b } = shown;
+    const show = (p: any) => (b.measure === 'tickets' ? p.tickets.toLocaleString('en-US') : money(p.value));
+    const hover = (e: PointerEvent) => {
+      const box = svg.getBoundingClientRect();
+      const px = ((e.clientX - box.left) / box.width) * c.w;
+      const near = s.lineBefore.reduce((a: any, p: any) => (Math.abs(c.x(p.day) - px) < Math.abs(c.x(a.day) - px) ? p : a));
+      const now = s.line.find((p: any) => p.day === near.day);
+      const g = svg.querySelector('.hover')!;
+      const [line, dot, dot2] = [...g.children];
+      const x = c.x(near.day);
+      g.setAttribute('visibility', 'visible');
+      line.setAttribute('x1', x);
+      line.setAttribute('x2', x);
+      dot2.setAttribute('visibility', b.compare === 'yes' ? 'inherit' : 'hidden');
+      dot2.setAttribute('cx', x);
+      dot2.setAttribute('cy', c.y(c.val(near)));
+      dot.setAttribute('visibility', now ? 'inherit' : 'hidden');
+      if (now) {
+        dot.setAttribute('cx', x);
+        dot.setAttribute('cy', c.y(c.val(now)));
+      }
+      const tip = $('tip');
+      tip.textContent = `${fmt(near.day)}\nThis season: ${now ? show(now) : 'not yet'}${b.compare === 'yes' ? `\nLast season: ${show(near)}` : ''}`;
+      tip.hidden = false;
+      const at = (x / c.w) * box.width;
+      tip.style.left = `${at > box.width / 2 ? at - tip.offsetWidth - 14 : at + 14}px`;
+    };
+    svg.addEventListener('pointermove', hover);
+    svg.addEventListener('pointerdown', hover);
+    svg.addEventListener('pointerleave', () => {
+      $('tip').hidden = true;
+      svg.querySelector('.hover')!.setAttribute('visibility', 'hidden');
+    });
+  }
+
+  const openLink = () => {
+    if (!location.hash.startsWith('#v=')) return false;
+    const res = validate(decode(location.hash.slice(3)), clean.shows);
+    if (res.ok) open(res.spec, views().some((v) => JSON.stringify(v) === JSON.stringify(res.spec)) ? res.spec!.name : '');
+    say(res.ok ? 'Opened the layout from the link.' : `That link’s layout didn’t work. ${res.problems[0]}`);
+    return res.ok;
+  };
+  all('main :disabled').forEach((el) => (el.disabled = false));
+  if (!openLink()) draw();
+  window.addEventListener('hashchange', openLink);
+  let was = $('board').clientWidth;
+  new ResizeObserver(() => {
+    if ($('board').clientWidth === was) return;
+    was = $('board').clientWidth;
+    drawBoard();
+  }).observe($('board'));
+</script>
+
+<style is:global>
+  .top { padding-block: clamp(30px, 4vw, 56px); }
+  .top p { margin-top: 16px; font-size: 19px; }
+  .two h2 + p { margin-top: 16px; }
+  .askband { padding-block: clamp(28px, 4vw, 52px); }
+  .askband p { margin-top: 10px; }
+  .asks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .asks button { font: inherit; text-align: left; padding: 11px 16px; min-height: 44px; border-radius: 18px 18px 18px 4px; border: 1.5px solid var(--soft); background: var(--bg); color: var(--ink); cursor: pointer; }
+  .asks button:hover { border-color: var(--link); }
+  .asks button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .answer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px 40px; margin-top: 24px; }
+  .answer h3 { font-size: 18px; }
+  .answer pre { margin: 10px 0 0; padding: 14px 16px; max-height: 260px; overflow: auto; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+
+  @media (max-width: 760px) { .answer { grid-template-columns: minmax(0, 1fr); } }
+</style>

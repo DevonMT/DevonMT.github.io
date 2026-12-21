@@ -1,0 +1,33 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+---
+<CaseLayout
+  title="Who Uses the Reports We Pay For"
+  description="A daily pipeline and dashboard that compare Power BI licenses with what people open, so unused seats can be given back."
+  lead="Power BI charges for each person. I wanted to know how many of the people with a paid seat open a report, so I built a way to see it."
+  facts={[
+    ['Where', 'Walton Arts Center'],
+    ['When', 'September and October 2026'],
+    ['My part', 'The question, the pipeline, the dashboard, and the tests'],
+    ['Size', 'One daily load, 41 checks'],
+    ['Built with', 'Microsoft Graph, Power BI Admin API, Python, Snowflake, Power BI'],
+  ]}
+  next={['Apps for Friends and Family', '/work/apps']}
+>
+  <h2>The Question</h2>
+  <p>A license list tells you who can open a report. An activity log tells you who did. They come from two different places, so nobody sees them side by side unless somebody puts them there.</p>
+
+  <h2>How It Works</h2>
+  <ol class="flow">
+    <li>Every day, a pipeline loads the license list and the activity log into the warehouse.</li>
+    <li>The two are matched by person.</li>
+    <li>A dashboard shows seats that could be given back, how use changes over time, and seats that were already removed.</li>
+  </ol>
+
+  <h2>The Detail That Mattered</h2>
+  <p>Weekly numbers are only right if everybody agrees on when a week starts. I grouped the activity in Central time and handled the daylight saving change, so late evening use lands on the right day.</p>
+  <p>The dashboard has 41 checks behind it, because people will use it to decide who keeps a seat.</p>
+
+  <h2>Why I Like This One</h2>
+  <p>It puts a question about reports to the same test as any other question: get the data, and look. It’s also useful before building anything new, because it shows which reports people come back to.</p>
+</CaseLayout>

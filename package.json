@@ -1,19 +1,20 @@
 {
   "name": "devontroedel-website",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "start": "astro dev",
-    "lint:theme": "node scripts/check-theme.mjs",
-    "build": "node scripts/check-theme.mjs && astro check && astro build",
+    "test": "node --test tests/venue.test.mjs",
+    "test:links": "node --test tests/links.test.mjs",
+    "build": "npm test && astro check && astro build && npm run test:links",
     "preview": "astro preview",
-    "astro": "astro"
+    "assets": "node scripts/make-assets.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.3",
     "@astrojs/sitemap": "3.2.1",
+    "@fontsource-variable/archivo": "5.3.1",
     "astro": "^4.15.0",
     "typescript": "^5.5.4"
   },

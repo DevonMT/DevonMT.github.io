@@ -8,6 +8,8 @@ const SITE = 'https://devontroedel.com';
 // https://astro.build/config
 export default defineConfig({
   site: SITE,
+  // Addresses from the old site that people may still have.
+  redirects: { '/about': '/#experience', '/projects': '/#work', '/blog': '/blog/asking-better-questions' },
   integrations: [
     sitemap(),
   ],

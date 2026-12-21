@@ -1,0 +1,22 @@
+{
+  "include": [
+    "src/**/*.astro",
+    "src/data/*.ts",
+    "src/lib/*.mjs",
+    "src/content/**/*.md"
+  ],
+  "exclude": [],
+  "calls": [],
+  "errorsAreCopy": true,
+  "brands": [
+    "Claude",
+    "Power BI",
+    "Snowflake",
+    "devondoes.dev",
+    "Juniper Hall"
+  ],
+  "synonyms": [],
+  "rules": {
+    "md-rule": "off"
+  }
+}
