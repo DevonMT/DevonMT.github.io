@@ -69,6 +69,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
           <a class="btn line" href={GITHUB}>GitHub</a>
         </div>
         <p class="addr">{EMAIL}</p>
+        <p class="small">Visits are counted with Cloudflare Web Analytics, which uses no cookies.</p>
       </div>
     </footer>
     <script>
@@ -93,6 +94,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   nav { display: flex; gap: clamp(16px, 3vw, 32px); }
   footer p { margin-top: 12px; }
   .addr { user-select: all; }
+  footer .small { font-size: 15px; opacity: 0.85; }
   #to-top { position: fixed; right: 16px; bottom: 16px; z-index: 4; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 15px; font-weight: 650; background: var(--ink); color: var(--bg); border: 2px solid var(--bg); border-radius: 6px; cursor: pointer; }
   @media (max-width: 560px) { nav { width: 100%; justify-content: space-between; gap: 8px; } }
 </style>
