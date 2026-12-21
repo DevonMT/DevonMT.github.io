@@ -1,0 +1,35 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+---
+<CaseLayout
+  title="A Morning Report That Checks Itself"
+  description="Rebuilding a daily sales report with 143 automated checks, and automating the four emails staff used to get by hand."
+  lead="Leadership and staff at our two venues start the day with one sales report. I rebuilt it, tested it, and automated the emails that go with it."
+  facts={[
+    ['Where', 'Walton Arts Center and the Walmart AMP'],
+    ['When', 'August to December 2026'],
+    ['My part', 'Report, tests, email automation, and the team’s testing standard'],
+    ['Size', 'Eight pages, 143 checks, four emails a weekday to about 60 staff'],
+    ['Built with', 'Power BI, DAX, Snowflake, Power Automate, SharePoint, Python'],
+  ]}
+  next={['Who Uses the Reports We Pay For', '/work/report-usage']}
+>
+  <h2>Before</h2>
+  <p>Every weekday, a colleague in accounting built four sales emails by hand and sent them to about 60 people. There were two for each fiscal year on sale: a full version and one for vendors.</p>
+
+  <h2>The Report</h2>
+  <p>I rebuilt it as an eight-page Power BI report that refreshes at 7:30 each morning. It has a page for comparing dates, a dropdown for switching seasons, and the real number of performances for shows with long runs. It went into production in November 2026.</p>
+
+  <h2>The Emails</h2>
+  <p>The new emails keep the formatting people were used to. Here is a weekday morning now:</p>
+  <ol class="flow">
+    <li>The overnight sales numbers load. If they didn’t update, the send holds and we get a warning.</li>
+    <li>The four emails go out. The recipients and the days the office is closed are in shared lists, so changing them doesn’t mean changing the automation.</li>
+    <li>At 9:00, a second automation checks that they went out. Every send is logged.</li>
+  </ol>
+  <p>I ran it as a trial starting in late October. It took over completely in December 2026.</p>
+
+  <h2>The Tests</h2>
+  <p>A wrong number in a morning report gets read by everyone before anyone catches it. So this one has 143 checks that compare what it shows with numbers calculated separately.</p>
+  <p>I wrote that up as a standard for the team. Every dashboard change now ships with tests against the warehouse, and known gaps are listed with an owner. Four live dashboards have test suites, and a commit to a dashboard without one is blocked.</p>
+</CaseLayout>

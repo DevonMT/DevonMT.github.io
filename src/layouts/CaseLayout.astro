@@ -1,0 +1,53 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  lead: string;
+  facts: [string, string][];
+  next: [string, string];
+}
+const { title, description, lead, facts, next } = Astro.props;
+---
+<BaseLayout title={`${title} | Devon Troedel`} description={description} ogType="article">
+  <section class="velvet band case-top">
+    <div class="in">
+      <h1>{title}</h1>
+      <p>{lead}</p>
+    </div>
+  </section>
+  <div class="band">
+    <div class="in case">
+      <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <article class="prose"><slot /></article>
+    </div>
+  </div>
+  <nav class="band tint next" aria-label="More work">
+    <div class="in"><a href="/#work">All Work</a><a href={next[1]}>Next: {next[0]}</a></div>
+  </nav>
+</BaseLayout>
+
+<style is:global>
+  .case-top { padding-block: clamp(34px, 5vw, 68px); }
+  .case-top p { margin-top: 20px; font-size: 20px; line-height: 1.5; }
+  .case { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(28px, 6vw, 88px); }
+  .facts { margin: 0; }
+  .facts div { padding: 12px 0; border-top: 1px solid var(--rule); }
+  .facts dt { font-weight: 700; }
+  .facts dd { margin: 0; color: var(--soft); }
+  .prose { max-width: 700px; font-size: 18px; }
+  .prose h2 { font-size: 28px; margin-top: 46px; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p, .prose ul, .prose ol { margin-top: 14px; }
+  .prose li { margin-top: 8px; }
+  .prose pre { margin: 18px 0; padding: 16px 18px; overflow-x: auto; background: var(--bg); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: 6px; font: 15px/1.6 ui-monospace, Consolas, Menlo, monospace; }
+  .prose .flow { list-style: none; padding: 0; counter-reset: f; }
+  .prose .flow li { counter-increment: f; position: relative; margin: 0; padding: 0 0 22px 52px; }
+  .prose .flow li::before { content: counter(f); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--velvet); color: #fff; font-weight: 700; font-size: 16px; display: grid; place-items: center; }
+  .prose .flow li:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 36px; bottom: 4px; width: 2px; background: var(--rule); }
+  .next { padding-block: 26px; }
+  .next .in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
+  .next a { font-weight: 650; display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 860px) { .case { grid-template-columns: minmax(0, 1fr); } }
+</style>

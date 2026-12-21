@@ -1,0 +1,107 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import { EXAMPLE, PRICES, cost } from '../../lib/report.mjs';
+
+const start = cost(EXAMPLE);
+const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+---
+<CaseLayout
+  title="Reports People Can Change"
+  description="Why I want to replace an arts center's Power BI reports with web apps that people can change, what each feature is for, and what could go wrong."
+  lead="I want people to be able to change their own reports. I wrote a plan for replacing Power BI reports with web apps that allow it, and built a prototype to show what I meant. This page is about the thinking behind it."
+  facts={[
+    ['Where', 'Walton Arts Center'],
+    ['My part', 'The idea, the business plan, and the prototype'],
+    ['Try it', 'A demo with made-up data is on this site'],
+  ]}
+  next={['A Morning Report That Checks Itself', '/work/morning-report']}
+>
+  <h2>What Made Me Start</h2>
+  <p>I build Power BI reports for a living, and I kept running into the same four things:</p>
+  <ul>
+    <li>Some people had access to a report and didn’t use it.</li>
+    <li>The report made them work its way, when it should fit how they already work.</li>
+    <li>I’d think of something useful, then find out Power BI couldn’t do it.</li>
+    <li>We pay for each person, and keeping the reports up takes time on top of that.</li>
+  </ul>
+  <p>I could fix any one of them inside Power BI, at least partly. All four together made me question the tool.</p>
+
+  <h2>The Idea</h2>
+  <p>A finished report is one person’s guess at what everybody needs. I’d rather hand people good parts and let them arrange the report themselves.</p>
+  <p>Four features come out of that. Each one is there to fix something on the list above.</p>
+
+  <h2>Cheaper to Share</h2>
+  <p>Power BI Pro lists at {usd(PRICES.pro)} a month for each person with a seat, whether they open a report or not. That turns “who needs to see this?” into a budget question. Once a web app is running, adding a person costs next to nothing, so the answer can be everybody.</p>
+  <p>Some features cost more than a seat. Version control needs the workspace on a paid capacity, a larger plan the organization pays for as a whole. The smallest lists at about {usd(PRICES.f2)} a month. Letting people without their own license open a report, including people outside the organization, takes a capacity of size F64 or larger. That lists at about {usd(PRICES.f64)} a month, or {usd(PRICES.f64Reserved)} with a one-year commitment, and the people who build reports still need their own seats. In a web app, the reports live in Git like any other code, and anyone the app lets sign in can open one.</p>
+  <p>It isn’t free, because somebody has to look after it. Change the numbers to see where it stops being worth it:</p>
+  <form class="calc" id="calc">
+    <label>Price of a seat a month, in dollars <input type="number" name="price" min="0" max="500" step="any" value={EXAMPLE.price} /></label>
+    <label>Paid capacity a month, in dollars <input type="number" name="capacity" min="0" max="100000" value={EXAMPLE.capacity} /></label>
+    <label>People with a seat <input type="number" name="people" min="0" max="5000" value={EXAMPLE.people} /></label>
+    <label>People who open a report <input type="number" name="readers" min="0" max="5000" value={EXAMPLE.readers} /></label>
+    <label>Hosting a month, in dollars <input type="number" name="hosting" min="0" max="50000" value={EXAMPLE.hosting} /></label>
+    <label>Upkeep hours a month <input type="number" name="hours" min="0" max="500" value={EXAMPLE.hours} /></label>
+    <label>Cost of an hour, in dollars <input type="number" name="rate" min="0" max="500" value={EXAMPLE.rate} /></label>
+    <div class="out" role="status">
+      <p><strong id="c-seats">{usd(start.seats)} a month</strong> <span id="c-seats-each">for Power BI, or {usd(start.seatsEach!)} for each person who opens a report</span></p>
+      <p><strong id="c-app">{usd(start.app)} a month</strong> <span id="c-app-each">for a web app, or {usd(start.appEach!)} for each person who opens a report</span></p>
+    </div>
+  </form>
+  <p class="soft">Prices are Microsoft’s US list prices as of December 2026. The people, hosting, and hours are made up, so put in your own. Add a capacity price above to see what those features would cost. The time to build the app is left out, and giving back unused seats lowers the Power BI side.</p>
+
+  <h2>Easier to Customize</h2>
+  <p>Picture two teams at a theater. Marketing wants the shows that are behind, and the front of house wants to know how full Saturday is. In most tools that means two reports to build and keep in step, or one crowded report that suits neither.</p>
+  <p>In the demo, a report is a list of blocks that anybody can add, remove, and reorder. The two teams get different pages, and the numbers come from one place.</p>
+
+  <h2>Room for What People Know</h2>
+  <p>A chart can show that sales jumped on a Saturday. It can’t say a show opened that night, but somebody in the building can. So people can put a note on a show or a day, and it turns up in every view that shows them.</p>
+  <p>They can save the layout they like, too. Nobody should have to set the same filters every morning. A report that opens on your question, with notes from people you work with, is one you have a reason to come back to.</p>
+
+  <h2>Staff Building Their Own, With AI</h2>
+  <p>This is the part I’m most excited about. The person with the question usually isn’t the person who can build the report, so the question waits in line or never gets asked.</p>
+  <p>AI can close that gap. Someone describes what they need, and AI lays out the report. The app decides what’s allowed and does the math, so a bad layout is the worst it can produce. The demo shows how that works, including a request the app turns down.</p>
+  <p>I’ve already built a first step at work: a way for staff outside the data team to ask the warehouse questions through AI.</p>
+
+  <h2>How I Worked It Out</h2>
+  <ol class="flow">
+    <li>I compared three ways to do it: apps built by hand, tools that turn code into dashboards, and open-source BI.</li>
+    <li>I built a working prototype with sample data. It’s easier to judge an idea when you can click on it.</li>
+    <li>I wrote the plan for the people who would have to decide. It covers cost, which reports move first, hosting, sign-in, security, and the team’s time.</li>
+  </ol>
+
+  <h2>What Could Go Wrong</h2>
+  <ul>
+    <li>The numbers don’t match. Each new report has to agree with the one it replaces before anyone switches. Four of our dashboards already have test suites, so there is something to compare against.</li>
+    <li>People see something they shouldn’t. Power BI handles sign-in and row access for you, and a web app has to do that work itself.</li>
+    <li>Nobody looks after it. Every app is code the team owns, so the upkeep has to be in the plan from the start.</li>
+    <li>People don’t want to customize anything. Then the starting views have to be good enough that they never need to.</li>
+  </ul>
+
+  <div class="btns"><a class="btn" href="/demo">Try the Demo</a></div>
+</CaseLayout>
+
+<script>
+  import { cost } from '../../lib/report.mjs';
+  const form = document.querySelector<HTMLFormElement>('#calc')!;
+  const usd = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+  const put = (id: string, text: string) => { document.getElementById(id)!.textContent = text; };
+  form.addEventListener('submit', (e) => e.preventDefault());
+  form.addEventListener('input', () => {
+    const v: any = Object.fromEntries([...new FormData(form)].map(([k, x]) => [k, Math.max(0, Number(x) || 0)]));
+    const c = cost(v);
+    const each = (n: number | null) => (n === null ? ', and nobody opens a report' : `, or ${usd(n)} for each person who opens a report`);
+    put('c-seats', `${usd(c.seats)} a month`);
+    put('c-app', `${usd(c.app)} a month`);
+    put('c-seats-each', `for Power BI${each(c.seatsEach)}`);
+    put('c-app-each', `for a web app${each(c.appEach)}`);
+  });
+</script>
+
+<style is:global>
+  .calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 20px; align-items: end; margin-top: 18px; padding: 20px; background: var(--tint); border-radius: 8px; }
+  .calc label { display: grid; gap: 4px; font-weight: 600; font-size: 16px; }
+  .calc input { font: inherit; width: 100%; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--soft); border-radius: 6px; background: var(--bg); color: var(--ink); }
+  .calc .out { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .calc .out p { margin-top: 6px; }
+  .calc .out strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+</style>

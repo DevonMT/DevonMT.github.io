@@ -1,78 +1,98 @@
 ---
 import '../styles/global.css';
+import font from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2?url';
+import { EMAIL, LINKEDIN, GITHUB } from '../data/career';
 
 export interface Props {
-  title?: string;
-  description?: string;
-  /** Path-relative image for Open Graph / Twitter cards (defaults handled below). */
-  image?: string;
-  /** og:type — "website" for pages, "article" for blog posts. */
+  title: string;
+  description: string;
   ogType?: string;
+  noindex?: boolean;
 }
-
-const {
-  title = 'Devon Troedel — Data Engineer & BI Analyst',
-  description = 'Devon Troedel is a data engineer and BI analyst in Gravette, AR, building pipelines, dashboards, and automation with SQL, Python, and Power BI at the Walton Arts Center.',
-  image = '/favicon.svg',
-  ogType = 'website',
-} = Astro.props;
-
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(image, Astro.site);
-
-// schema.org Person markup for SEO / rich results.
-const personSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Devon Troedel',
-  url: Astro.site?.toString(),
-  jobTitle: 'Data Engineer & BI Analyst',
-  knowsAbout: ['SQL', 'Python', 'Power BI', 'Data Engineering', 'ETL', 'Streamlit', 'SQLite'],
+const { title, description, ogType = 'website', noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/share.png', Astro.site);
+const person = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Devon Troedel', url: Astro.site?.toString(),
+  jobTitle: 'Data Engineer', worksFor: { '@type': 'Organization', name: 'Walton Arts Center' },
+  sameAs: [LINKEDIN, GITHUB],
 };
+const nav = [['Work', '/#work'], ['Demo', '/demo'], ['Experience', '/#experience'], ['Resume', '/resume']];
+const here = Astro.url.pathname.replace(/\/$/, '');
 ---
-
 <!doctype html>
-<html lang="en" data-ds="bi">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
-
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalURL} />
-
-    <!-- Icons -->
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0a0e1a" />
-
-    <!-- Open Graph -->
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#a5143a" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalURL} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Devon Troedel, data engineer, beside a seating chart with most seats sold" />
     <meta property="og:site_name" content="Devon Troedel" />
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-
-    <!-- Fonts: Space Grotesk (display) + Inter (body) + JetBrains Mono (accents/code) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-    />
-
-    <!-- Structured data -->
-    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
-    <slot />
+    <a class="skip" href="#main">Skip to Content</a>
+    <header class="velvet noprint">
+      <div class="in">
+        <a class="name" href="/">Devon Troedel</a>
+        <nav aria-label="Main">
+          {nav.map(([label, href]) => <a href={href} aria-current={href === here ? 'page' : undefined}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <button type="button" id="to-top" class="noprint" hidden>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" /></svg>Back to Top
+    </button>
+    <footer class="velvet band noprint" id="contact">
+      <div class="in">
+        <h2>Get in Touch</h2>
+        <p>Email is best. I’m in Northwest Arkansas, on Central time.</p>
+        <div class="btns">
+          <a class="btn" href={`mailto:${EMAIL}`}>Email Me</a>
+          <a class="btn line" href={LINKEDIN}>LinkedIn</a>
+          <a class="btn line" href={GITHUB}>GitHub</a>
+        </div>
+        <p class="addr">{EMAIL}</p>
+      </div>
+    </footer>
+    <script>
+      const top = document.querySelector<HTMLButtonElement>('#to-top')!;
+      const show = () => { top.hidden = window.scrollY < window.innerHeight; };
+      addEventListener('scroll', show, { passive: true });
+      top.addEventListener('click', () => {
+        window.scrollTo({ top: 0 });
+        document.querySelector<HTMLElement>('header .name')!.focus({ preventScroll: true });
+      });
+      show();
+    </script>
   </body>
 </html>
+
+<style>
+  header { padding: 0 max(5vw, 18px); }
+  header .in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px; padding: 10px 0; }
+  header a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  header a:hover, header a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
+  .name { font-weight: 750; font-stretch: 112%; font-size: 19px; }
+  nav { display: flex; gap: clamp(16px, 3vw, 32px); }
+  footer p { margin-top: 12px; }
+  .addr { user-select: all; }
+  #to-top { position: fixed; right: 16px; bottom: 16px; z-index: 4; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px; font: inherit; font-size: 15px; font-weight: 650; background: var(--ink); color: var(--bg); border: 2px solid var(--bg); border-radius: 6px; cursor: pointer; }
+  @media (max-width: 560px) { nav { width: 100%; justify-content: space-between; gap: 8px; } }
+</style>
