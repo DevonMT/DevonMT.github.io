@@ -27,7 +27,7 @@ const asks = [
         </div>
       </div>
       <div class="mini">
-        <p id="mini-t">Same sales, three questions:</p>
+        <h2 id="mini-t">Same sales, three questions:</h2>
         <div class="qs" role="group" aria-labelledby="mini-t">{asks.map((a, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} disabled>{a.q}</button>)}</div>
         <div class="stack">{asks.map((a, i) => <div class="board" inert={i > 0} set:html={a.html} />)}</div>
         <p class="note">Made-up theater, made-up numbers. <a href="/demo">Open the Full Demo</a></p>
@@ -98,6 +98,7 @@ const asks = [
   .say p { margin-top: 22px; font-size: 19px; }
   .mini { background: var(--bg); color: var(--ink); border-radius: 10px; padding: clamp(16px, 2vw, 26px); }
   .mini p, .mini .note { color: var(--soft); }
+  #mini-t { font: inherit; letter-spacing: normal; color: var(--soft); margin: 0; }
   .mini .note { margin-top: 14px; font-size: 15px; }
   .qs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
   .qs button { font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--soft); border-radius: 18px 18px 18px 4px; background: var(--bg); color: var(--ink); cursor: pointer; }
